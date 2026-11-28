@@ -880,10 +880,14 @@ const STATIC = {
   "/privacy": ["privacy.html", "text/html; charset=utf-8"],
   "/install.sh": ["install.sh", "text/plain; charset=utf-8"],
   "/install.ps1": ["install.ps1", "text/plain; charset=utf-8"],
+  "/home.js": ["home.js", "text/javascript; charset=utf-8"],
+  // Atkinson Hyperlegible, served from here so pages don't send visitors to Google.
+  "/fonts/atkinson-next.woff2": ["fonts/atkinson-next.woff2", "font/woff2"],
+  "/fonts/atkinson-mono.woff2": ["fonts/atkinson-mono.woff2", "font/woff2"],
 };
 
 const PAGE_CSP =
-  "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 // The login form posts here and then goes on to Hack Club.
 const LOGIN_CSP = PAGE_CSP.replace("form-action 'none'", `form-action 'self' ${new URL(HCA_BASE).origin}`);
 
@@ -895,6 +899,10 @@ const json = (res, status, obj, extra) => send(res, status, JSON.stringify(obj),
 const tooMany = (res, secs, error) => json(res, 429, { error }, { "retry-after": String(secs) });
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// The same top and bottom as the pages in web/.
+const TOP = `<header class="top"><a class="name" href="/">steer</a><nav><a href="/me">your steer</a><a href="https://github.com/EwoudVV/steer">github</a></nav></header>`;
+const FOOT = `<footer class="foot"><nav><a href="/">steer</a><a href="/privacy">privacy</a><a href="/trust">trust</a><a href="/accuracy">accuracy</a><a href="https://github.com/EwoudVV/steer">github</a></nav></footer>`;
+
 function page(res, title, body, { refresh, status = 200, csp = PAGE_CSP, headers = {}, script } = {}) {
   const html = `<!doctype html>
 <html lang="en">
@@ -905,9 +913,11 @@ ${refresh ? `<meta http-equiv="refresh" content="${refresh}">\n` : ""}<title>${e
 <link rel="stylesheet" href="/style.css">
 ${script ? `<script type="module" src="${script}"></script>\n` : ""}</head>
 <body>
+${TOP}
 <main>
 ${body}
 </main>
+${FOOT}
 </body>
 </html>
 `;
@@ -980,7 +990,7 @@ async function profilePage(res, name) {
   const linked = hc
     ? `Linked to a Hack Club account${hc.verification_status === "verified" ? " (verified)" : ""}.`
     : "Not linked to a Hack Club account.";
-  let body = `<h1>steer · ${esc(name)}</h1>
+  let body = `<h1>${esc(name)}</h1>
 <p class="muted">Live. This page reloads every 30 seconds. ${store.last ? `Last activity ${esc(new Date(store.last).toUTCString())}.` : "Nothing tracked yet."} ${linked}</p>
 `;
   body += report.profile;
@@ -1013,7 +1023,8 @@ async function projectPage(res, name, project) {
   const badgeLine = `[![steered with ai](${PUBLIC_URL}/badge/${u}/${pr}.svg)](${PUBLIC_URL}/u/${u}/${pr})`;
   const body = `<h1><a href="/u/${u}">${esc(name)}</a> / ${esc(project)}</h1>
 <p class="muted">Tracked from ${esc(tools.join(", "))}. To freeze these hours into a page for a reviewer, submit the project from <a href="/me">your steer</a>, or run <code>steer submit</code> in its folder.</p>
-<p><img src="/badge/${u}/${pr}.svg" alt="steered with ai"> <span class="muted">for your README, it updates by itself:</span> <code>${esc(badgeLine)}</code></p>
+<p><img src="/badge/${u}/${pr}.svg" alt="steered with ai"> <span class="muted">for your README, it updates by itself:</span></p>
+<pre class="unified"><code>${esc(badgeLine)}</code></pre>
 ${html}`;
   page(res, `${project} · steer`, body);
 }
@@ -1423,8 +1434,13 @@ function reviewPage(req, res, id) {
   // The sign-in goes at the top: a review page is long, and reviewers are who it's for.
   const signIn = who ? "" : `<p class="muted">Fraud squad or a program reviewer? <a href="/reviewer/login?r=${id}">Sign in to approve, cut or reject these hours</a>.</p>\n`;
   const forProgram = r.program ? `<p>Submitted to ${esc(programName(r.program))} on ${esc(day(r.frozen))}.</p>\n` : "";
+  // Pages frozen before the site's look changed: the person's bars were black then, and
+  // the line for Unified was inline code. Only how it looks changes, never the hours.
+  const html = r.html
+    .replace("In each bar, black is the person's time", "In each bar, blue is the person's time")
+    .replace(/<h2>For Unified<\/h2>\n<p><code>([^<]*)<\/code><\/p>/, '<h2>For Unified</h2>\n<pre class="unified"><code>$1</code></pre>');
   const body = `<h1>Review: <a href="/u/${u}">${esc(r.user)}</a> / <a href="/u/${u}/${encodeURIComponent(r.project)}">${esc(r.project)}</a></h1>
-${forProgram}${signIn}${decisionsHtml(r, decisionsOf(id), who)}${r.html}
+${forProgram}${signIn}${decisionsHtml(r, decisionsOf(id), who)}${html}
 <p class="muted">Every event behind this page, with when the server got it: <a href="/api/r/${id}/events">/api/r/${id}/events</a>. How steer catches faked time: <a href="/trust">/trust</a>.</p>`;
   page(res, `review · ${r.user} / ${r.project}`, body, who ? { csp: PAGE_CSP.replace("form-action 'none'", "form-action 'self'") } : {});
 }
@@ -1604,7 +1620,7 @@ async function mePage(req, res, url) {
     return page(
       res,
       "your steer",
-      `<h1><a href="/">steer</a> / your steer</h1>
+      `<h1>your steer</h1>
 <p>Sign in with your Hack Club account to see your projects and submit them for review.</p>
 <p><a class="button" href="/me/login">Sign in with Hack Club</a></p>
 <p class="muted">From your Hack Club account steer only keeps your Slack id and whether you're verified and eligible for YSWS. The rest is on <a href="/privacy">/privacy</a>.</p>`,
@@ -1612,7 +1628,7 @@ async function mePage(req, res, url) {
     );
   }
   const name = accountOf(s.sub);
-  let body = `<h1><a href="/">steer</a> / your steer</h1>\n${meTop(s, name)}`;
+  let body = `<h1>your steer</h1>\n${meTop(s, name)}`;
   if (REVIEWERS.has(s.slack)) body += `<p>You're on the reviewer list, so you can approve, cut or reject the hours on any review page.</p>\n`;
   body += programQueues(s.slack);
   if (!name) {
@@ -1766,7 +1782,7 @@ async function programPage(req, res, program, url) {
     return page(
       res,
       title,
-      `<h1><a href="/">steer</a> / submit to ${esc(program.name)}</h1>
+      `<h1>submit to ${esc(program.name)}</h1>
 <p>Sign in with your Hack Club account and pick the project. steer freezes its hours into a review page, ${then}.</p>
 <p><a class="button" href="/submit/${program.id}/login">Sign in with Hack Club</a></p>
 <p class="muted">From your Hack Club account steer only keeps your Slack id and whether you're verified and eligible for YSWS. The rest is on <a href="/privacy">/privacy</a>.</p>`,
@@ -2173,7 +2189,8 @@ async function handle(req, res) {
     // On one of the other addresses, the pages and install commands use that address.
     const base = baseFor(req);
     if (base !== PUBLIC_URL && /\.(html|sh|ps1)$/.test(file)) body = body.toString("utf8").replaceAll(WEB_HOST, new URL(base).host);
-    return send(res, 200, body, type);
+    // Font files never change under the same name, so browsers can keep them.
+    return send(res, 200, body, type, type === "font/woff2" ? { "cache-control": "public, max-age=31536000, immutable" } : {});
   }
 
   if (req.method === "GET" && path === "/accuracy") {

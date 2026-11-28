@@ -1065,7 +1065,7 @@ export function renderReview(p, info, found, rules = DEFAULT_RULES, facts = null
 <tr><th>Sessions at the same time (counted once)</th><td>${fmtDur(f.overlap)}</td></tr>
 ${f.capped ? `<tr><th>Past the ${rules.dailyCapHours}h a day or ${rules.weeklyCapHours}h a week cap (not counted)</th><td>${fmtDur(f.capped)}</td></tr>\n` : ""}</table>
 <h2>For Unified</h2>
-<p><code>${esc(line)}</code></p>
+<pre class="unified"><code>${esc(line)}</code></pre>
 <h2>Justification</h2>
 ${text.split("\n\n").map((l) => `<p>${esc(l)}</p>`).join("\n")}
 <h2>Checks</h2>
@@ -1113,7 +1113,7 @@ ${text.split("\n\n").map((l) => `<p>${esc(l)}</p>`).join("\n")}
     }
     h += "</table></div>\n";
   }
-  h += `<h2>Sessions</h2>\n<p class="muted">Every action steer saw, and why it got its time (hover a note for the whole reason). In each bar, black is the person's time, gray is agent time and red is a "continue" loop.</p>\n`;
+  h += `<h2>Sessions</h2>\n<p class="muted">Every action steer saw, and why it got its time (hover a note for the whole reason). In each bar, blue is the person's time, gray is agent time and red is a "continue" loop.</p>\n`;
   for (const s of p.sessions) h += renderSession(s, false);
   return h + HOW;
 }
@@ -1155,7 +1155,7 @@ ${capped > 0 ? `<tr><th>Past the ${rules.dailyCapHours}h a day or ${rules.weekly
 
   h += `<h2>Projects</h2>
 <div class="scroll"><table class="list">
-<tr><th>Project</th><th class="r">Sessions</th><th class="r">Your time</th><th class="r">Agent time</th><th class="r">1/3 rule</th><th class="bars">Black: you, gray: agent</th></tr>
+<tr><th>Project</th><th class="r">Sessions</th><th class="r">Your time</th><th class="r">Agent time</th><th class="r">1/3 rule</th><th class="bars">Blue: you, gray: agent</th></tr>
 `;
   for (const p of projects) {
     const ph = projectHuman(p);
@@ -1166,7 +1166,7 @@ ${capped > 0 ? `<tr><th>Past the ${rules.dailyCapHours}h a day or ${rules.weekly
   h += "</table></div>\n";
   if (!showSessions) return h;
 
-  h += `<h2>Sessions</h2>\n<p class="muted">In each bar, black is your time, gray is agent time and red is dark flow. Breaks are left out.</p>\n`;
+  h += `<h2>Sessions</h2>\n<p class="muted">In each bar, blue is your time, gray is agent time and red is dark flow. Breaks are left out.</p>\n`;
   for (const p of projects) {
     h += `<h3>${esc(p.name)} <span class="muted">(you ${fmtDur(projectHuman(p))}, agent ${fmtDur(projectAgent(p))})</span></h3>\n`;
     for (const s of p.sessions) h += renderSession(s, hideTitles);
@@ -1785,7 +1785,7 @@ export function renderAccuracy(a, { updated = null } = {}) {
     .filter(([k]) => a.byAnswer[k])
     .map(([k, label]) => `${a.byAnswer[k]} ${label}`)
     .join(", ");
-  let html = `<h1><a href="/">steer</a> / accuracy</h1>
+  let html = `<h1>accuracy</h1>
 <p>How close steer's numbers are to what people say they were doing. With check-ins on (<code>steer checkin on</code>), steer asks "what are you doing right now?" at random moments while someone uses an AI tool. Each answer is checked against what each way of counting would have counted at that moment. This page updates by itself as answers come in.</p>
 <p><b>${a.answers} answers from ${a.people} ${a.people === 1 ? "person" : "people"}</b>${kinds ? ` (${kinds})` : ""}.${a.people < 15 ? " That's too few people to say how well it works for everyone, so these are early numbers." : ""}</p>
 `;

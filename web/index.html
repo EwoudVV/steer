@@ -3,39 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>steer</title>
+<link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="copy.js"></script>
-<style>
-main{max-width:720px;padding:20px 16px 56px}
-body{font-size:15px;line-height:1.55}
-.nav{display:flex;justify-content:space-between;margin:0 0 28px}
-.nav b{font-size:17px}
-.nav span a{margin-left:14px}
-.intro{font-size:17px;line-height:1.5;margin:0 0 10px}
-h2{margin-top:36px}
-blockquote{margin:10px 0;padding:2px 0 2px 14px;border-left:3px solid #000}
-blockquote p{margin:6px 0}
-.why td:nth-child(1){white-space:nowrap}
-.why td:nth-child(4){white-space:nowrap;text-align:right}
-.why tr.flow td{background:#fff0f0}
-.q{margin:20px 0 4px;color:#555}
-.q + p{margin-top:0}
-.changes td:first-child{white-space:nowrap;padding-right:14px}
-.changes td{border:0;padding:3px 0;vertical-align:top}
-.changes{margin:6px 0}
-.foot{margin-top:40px;padding-top:10px;border-top:1px solid #000}
-#install{margin:8px 0}
-</style>
+<script type="module" src="home.js"></script>
 </head>
-<body>
+<body class="home">
+<header class="top"><a class="name" href="/">steer</a><nav><a href="/me">your steer</a><a href="https://github.com/EwoudVV/steer">github</a></nav></header>
 <main>
-<p class="nav"><b>steer</b><span><a href="/me">your steer</a><a href="https://github.com/EwoudVV/steer">github</a></span></p>
 
-<p class="intro">steer counts how much of your ai coding time is actually you. it watches claude code, codex, copilot, cursor and the others while you work, and counts what you do yourself, like writing prompts, reading what the agent did and testing it. the agent working by itself counts as zero.</p>
-<p>i started it on nov 19, the day after zrl posted the ai time tracking bounty. the idea is that ysws programs can count ai hours properly instead of cutting them all to a third. about 10 people use it so far and some things are still rough, theres a list of those further down.</p>
+<div class="hero">
+<h1>steer counts how much of your ai coding time is actually you.</h1>
+<p class="lede">it watches claude code, codex, copilot, cursor and the others while you work, and counts what you do yourself, like writing prompts, reading what the agent did and testing it. the agent working by itself counts as zero.</p>
+<p class="lede-more">i started it on nov 19, the day after zrl posted the ai time tracking bounty. the idea is that ysws programs can count ai hours properly instead of cutting them all to a third. about 10 people use it so far and some things are still rough, theres a list of those further down.</p>
+</div>
 
+<figure class="hour" id="hour">
+<figcaption>an hour of my own work on steer, nov 20 from 19:15 to 20:15 utc</figcaption>
+<div class="chart"></div>
+<p class="sum">in this hour steer counted <b class="ink num">22m 56s</b> of me. claude code ran <b class="num">37m 31s</b> by itself, and none of that is counted.</p>
+</figure>
+
+<section class="row" id="start">
 <h2>install</h2>
 <p>paste this into a terminal. it tells you what it found and what its going to change, and asks before doing anything. then you sign in with your hack club account and it runs in the background.</p>
 <div id="install">
@@ -43,48 +34,105 @@ blockquote p{margin:6px 0}
 <div class="cmd" data-os="windows"><pre><code>irm https://steer.duck.hackclub.app/install.ps1 | iex</code></pre></div>
 </div>
 <p>your page at steer.duck.hackclub.app/u/your-name updates while you work. when you ship a project, sign in at <a href="/me">your steer</a> and hit submit. you get a review page for the program, and a line to paste into the hours field.</p>
+<aside class="note"><p>this is the only command. everything after it happens on the website.</p><p>if hackclub.app is blocked where you are, steer.dino.icu works the same.</p></aside>
+</section>
 
+<section class="row" id="review">
 <h2>what it made from my own work</h2>
 <p>this is from the review page for steer itself, frozen on nov 21. its what a reviewer reads:</p>
+<div class="sheet">
+<div class="who">duck / ai_tracker</div>
+<p class="frozen">review page, frozen nov 21</p>
+<div class="big"><span><b class="ink num">3h 09m</b> counted</span><span><b class="num">4h 06m</b> the agent by itself</span><span class="red"><b class="num">7m</b> cut</span></div>
+<p class="daylabel">nov 20</p>
+<div data-day="2026-11-20"></div>
+<p class="daylabel">nov 21</p>
+<div data-day="2026-11-21"></div>
 <blockquote>
 <p>steer counted 3h 09m of duck's own time on ai_tracker from Nov 20, 2026 to Nov 21, 2026, over 2 days and 4 sessions with an AI agent. That's the time spent writing 103 prompts, reading and testing what the agent did, and changing code by hand. The 4h 06m the agent ran by itself isn't counted.</p>
 <p>35% of the prompts named files or code, and 17% came after testing (a screenshot, a description of what happened, or a command run first). 25% were short ones like "continue", which count at most 2 minutes each.</p>
 </blockquote>
+</div>
 <p>and every prompt on it says why it got its time. a few of mine:</p>
 <div class="scroll">
-<table class="why">
-<tr><th>Time (UTC)</th><th>Prompt</th><th>Why</th><th>Counted</th></tr>
-<tr><td>Nov 20 12:47</td><td>9 words</td><td>back after a break: 2m + typing</td><td>2m</td></tr>
-<tr><td>Nov 20 19:43</td><td>298 words</td><td>56s since your last action</td><td>56s</td></tr>
-<tr class="flow"><td>Nov 20 19:55</td><td>25 words</td><td>dark flow: repeat prompt in a run of 6, typing only</td><td>30s</td></tr>
-<tr><td>Nov 21 15:39</td><td>8 words</td><td>replied 0s after the agent stopped + 2m watching</td><td>2m</td></tr>
-<tr><td>Nov 21 15:49</td><td>4 words</td><td>6m after the agent stopped, counts 4m</td><td>4m</td></tr>
-<tr><td>Nov 21 22:29</td><td>3 words</td><td>short prompt 27m after the agent stopped, counts 2m</td><td>2m</td></tr>
+<table class="list why">
+<tr><th>Time (UTC)</th><th>Prompt</th><th>Why</th><th class="r">Counted</th></tr>
+<tr><td>Nov 20 12:47</td><td>9 words</td><td>back after a break: 2m + typing</td><td class="r ink">2m</td></tr>
+<tr><td>Nov 20 19:43</td><td>298 words</td><td>56s since your last action</td><td class="r ink">56s</td></tr>
+<tr class="flow"><td>Nov 20 19:55</td><td>25 words</td><td>dark flow: repeat prompt in a run of 6, typing only</td><td class="r">30s <s>2m</s></td></tr>
+<tr><td>Nov 21 15:39</td><td>8 words</td><td>replied 0s after the agent stopped + 2m watching</td><td class="r ink">2m</td></tr>
+<tr><td>Nov 21 15:49</td><td>4 words</td><td>6m after the agent stopped, counts 4m</td><td class="r ink">4m</td></tr>
+<tr><td>Nov 21 22:29</td><td>3 words</td><td>short prompt 27m after the agent stopped, counts 2m</td><td class="r ink">2m</td></tr>
 </table>
 </div>
 <p><a href="/r/a5t3Rd_gdBPo">the whole review page</a>, with every session, the commits checked against github, and every event behind it. what steer checks and what it doesnt catch is on <a href="/trust">/trust</a>.</p>
+<aside class="note">
+<p>a review page gets frozen when you submit, so it cant change after.</p>
+<p><span class="ink">blue</span> is my time. gray is claude code working by itself.</p>
+<p class="red">red is what steer cut, like the same prompt sent over and over.</p>
+<p>on the real page you can hover any reason to see the whole thing.</p>
+</aside>
+</section>
 
+<section class="row" id="sent">
+<h2>your prompts stay on your computer</h2>
+<p>this is what steer sent about my 1485 word prompt at 19:48. the words themselves stayed on my laptop.</p>
+<pre class="event"><code>{
+  "id": "18e9d8a69c37e588-d87e",
+  "session": "5b4671df-21c8-4273-a7d2-28301e2edc7c",
+  "project": "ai_tracker",
+  "via": "claude-code",
+  "kind": "prompt",
+  "t": "2026-11-20T19:48:56.580Z",
+  "words": 1485,
+  "chars": 8668,
+  "images": 0,
+  "specific": 195,
+  "observation": true,
+  "generic": false,
+  "repeat": false
+}</code></pre>
+<p>everything it sends is on <a href="/privacy">/privacy</a>.</p>
+<aside class="note">
+<p>specific is how many file names, numbers and bits of code it named.</p>
+<p>observation is whether it said what happened when i tried something, like an error.</p>
+<p>generic is whether it was a short one like "continue", and repeat is whether it was the same as the one before.</p>
+</aside>
+</section>
+
+<section class="row" id="programs">
+<h2>for ysws programs</h2>
+<p>if you run a ysws, link people to steer.duck.hackclub.app/submit/your-program from your form. they sign in, pick the project and land back on your form with the review page and hours filled in. reviewers you add can approve, cut or reject hours right on the review page. unenshittify is the first program set up like this.</p>
+<p>dm me on the hack club slack if you want it for yours.</p>
+<aside class="note"><p>nobody pastes links between tabs. the form gets the review page and the hours by itself.</p></aside>
+</section>
+
+<section class="row faq" id="faq">
 <h2>stuff people asked me</h2>
-<p class="q">"wait would this send my own prompts to you? and my entire sessions?"</p>
+<h3>"wait would this send my own prompts to you? and my entire sessions?"</h3>
 <p>no, your prompts never leave your computer. steer reads them there to count a few things, like how many words or if it mentions a file or an error, and only sends those counts and when it happened. for sessions it sends that the agent used a tool, which one and how long it ran, never what it did. it does send your project's folder name, and your page is public. everything it sends is on <a href="/privacy">/privacy</a>.</p>
-<p class="q">"if i test it, can i request for my data to be deleted?"</p>
+<h3>"if i test it, can i request for my data to be deleted?"</h3>
 <p>yes. sign in at <a href="/me">your steer</a> and hit delete account, that takes everything off the server. <code>steer uninstall</code> takes it off your computer.</p>
-<p class="q">"does it support opencode? is it the gui too or only the terminal?"</p>
+<h3>"does it support opencode? is it the gui too or only the terminal?"</h3>
 <p>both, the desktop app and the terminal one use the same database and steer reads that. it also does codex, claude code, cursor, copilot in vs code and the cli, freebuff, junie in jetbrains ides and the cli, and chatgpt and claude in the browser with <a href="https://github.com/EwoudVV/steer#chatgpt-and-claude-in-the-browser">the extension</a>.</p>
-<p class="q">"can we test without using ai to code?"</p>
+<h3>"can we test without using ai to code?"</h3>
 <p>no, it only tracks time when youre using an ai tool. coding without ai is what hackatime is for.</p>
-<p class="q">"can i stresstest this with like 20 agents at a time"</p>
+<h3>"can i stresstest this with like 20 agents at a time"</h3>
 <p>sure. your time still only counts once, no matter how many agents are running.</p>
-<p class="q">"how is prompts after you tested something calculated?"</p>
+<h3>"how is prompts after you tested something calculated?"</h3>
 <p>its how many of your prompts said what happened when you tried something, like an error or what the app did. steer checks that on your computer and only sends that it did, not what it said.</p>
+</section>
 
+<section class="row" id="notyet">
 <h2>whats not good yet</h2>
 <ul>
 <li>it misses real work. on 135 check-ins from 4 people, steer counted about 4 in 10 of the moments people said they were working. most of what it misses is reading the agent's answer and coding by hand between prompts. the vs code and cursor extension is the start of fixing that, and the counting it feeds shows up next to the current one on your steer. the numbers are on <a href="/accuracy">/accuracy</a>.</li>
 <li>it cant see you reading copilot chat inside vs code yet, and copilot's inline suggestions just look like you typing.</li>
 <li>someone could still script fake events with their own key. the server stamps every event when it arrives and review pages check commits against github, so its harder, but not impossible.</li>
 </ul>
+</section>
 
+<section class="row" id="changes">
 <h2>what changed</h2>
 <table class="changes">
 <tr><td>nov 28</td><td>0.6.1: junie, in jetbrains ides and the cli. a log line too big to read in one go no longer stops steer from reading the rest of that file</td></tr>
@@ -103,9 +151,13 @@ blockquote p{margin:6px 0}
 <tr><td>nov 20</td><td>0.3.3: check-ins, and a cap of 12h a day and 60h a week</td></tr>
 <tr><td>nov 19</td><td>first version</td></tr>
 </table>
-<p class="muted">all 68 commits are on <a href="https://github.com/EwoudVV/steer/commits/main">github</a>.</p>
+<p class="muted">all 81 commits are on <a href="https://github.com/EwoudVV/steer/commits/main">github</a>.</p>
+</section>
 
-<p class="foot">made by duck. if something breaks, or you run a ysws and want to use steer, dm me on the hack club slack. if it seems off on your computer, run <code>steer doctor</code>, and <code>steer uninstall</code> takes it all out. got old claude code logs? <a href="/report">see them without installing anything</a>.</p>
 </main>
+<footer class="foot">
+<p>made by duck. if something breaks, or you run a ysws and want to use steer, dm me on the hack club slack. if it seems off on your computer, run <code>steer doctor</code>, and <code>steer uninstall</code> takes it all out. got old claude code logs? <a href="/report">see them without installing anything</a>.</p>
+<nav><a href="/privacy">privacy</a><a href="/trust">trust</a><a href="/accuracy">accuracy</a><a href="https://github.com/EwoudVV/steer">github</a></nav>
+</footer>
 </body>
 </html>

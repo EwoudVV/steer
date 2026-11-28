@@ -178,7 +178,7 @@ body.home { font-size: 18px; }
 .hour .sum { font-size: 19px; margin: 18px 0 0; }
 
 /* a column to read in, and a margin for notes on what it says */
-.row { display: grid; grid-template-columns: minmax(0, var(--read)) minmax(0, 1fr); column-gap: 56px; }
+.row { display: grid; grid-template-columns: minmax(0, var(--read)) minmax(200px, 1fr); column-gap: 56px; }
 .row > * { grid-column: 1; }
 .row > .note { grid-column: 2; grid-row: 1 / span 20; align-self: start; padding-top: 50px; }
 .note { font-size: 14px; line-height: 1.45; color: var(--soft); }
